@@ -1,16 +1,24 @@
-# This is a sample Python script.
+from ttt_state import TTTState
+import numpy as np
 
-# Press Maj+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+def mcts(s0: TTTState, c: float):
+    max_iterations = 10000
+
+    for i in range(max_iterations):
+        current_state = s0
+
+        # Descente dans l'arbre
+        while not current_state.is_leaf():
+            current_state = current_state.highest_uct_children(c)
+
+        current_state.expansion()
+        current_state.rollout_children()
+
+    return max(s0.children, key=lambda x: x.visits)
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+8 to toggle the breakpoint.
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+best_move = mcts(TTTState(None, np.array([[0,0,0],[0,0,0],[0,0,0]])), 0.5)
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+print(best_move.game_state)
