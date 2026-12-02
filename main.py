@@ -1,7 +1,9 @@
-from ttt_state import TTTState
+from node import Node
 import numpy as np
 
-def mcts(s0: TTTState, c: float):
+from game.tictactoe import TicTacToe
+
+def mcts(s0: Node, c: float):
     max_iterations = 10000
 
     for i in range(max_iterations):
@@ -17,8 +19,8 @@ def mcts(s0: TTTState, c: float):
     return max(s0.children, key=lambda x: x.visits)
 
 
-
-
-best_move = mcts(TTTState(None, np.array([[0,0,0],[0,0,0],[0,0,0]])), 0.5)
+game = TicTacToe()
+base_node = Node(game.initial_state(), game)
+best_move = mcts(base_node, 0.5)
 
 print(best_move.game_state)
