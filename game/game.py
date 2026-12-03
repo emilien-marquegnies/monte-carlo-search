@@ -19,3 +19,9 @@ class Game:
 
     @abstractmethod
     def initial_state(self): ...
+
+    @abstractmethod
+    def prompt_user(self, state): ...
+
+    @abstractmethod
+    def print_game(self, state): ...

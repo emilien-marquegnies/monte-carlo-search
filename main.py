@@ -1,3 +1,5 @@
+import math
+from random import random
 from time import perf_counter
 
 from node import Node
@@ -21,8 +23,18 @@ def mcts(s0: Node, c: float):
 
 
 game = TicTacToe()
-base_node = Node(game.initial_state(), game)
-best_move = mcts(base_node, 0.5)
+current_grid = game.initial_state()
 
-print(base_node.visits)
-print(best_move.game_state)
+user_player = 1 if round(random()) == 0 else -1
+
+c = 0.5
+game.print_game(current_grid)
+
+while(game.result(current_grid) is None):
+    if(game.current_player(current_grid) == user_player):
+        current_grid = game.prompt_user(current_grid)
+    else:
+        root_node = Node(current_grid, game)
+        current_grid = mcts(root_node, c).game_state
+
+    game.print_game(current_grid)
