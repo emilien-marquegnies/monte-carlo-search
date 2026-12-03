@@ -2,6 +2,8 @@ import math
 from random import random
 from time import perf_counter
 
+import sys
+
 from node import Node
 import numpy as np
 
@@ -22,19 +24,33 @@ def mcts(s0: Node, c: float):
     return max(s0.children, key=lambda x: x.visits)
 
 
-game = TicTacToe()
-current_grid = game.initial_state()
 
-user_player = 1 if round(random()) == 0 else -1
+if __name__ == '__main__':
+    if(len(sys.argv) < 2):
+        print("You have to provide the game type !")
+        exit(1)
 
-c = 0.5
-game.print_game(current_grid)
+    match sys.argv[1]:
+        case "tictactoe" | "ttt":
+            game = TicTacToe()
+        case "puissance4" | "connect4" | "p4" | "c4":
+            raise Exception("Not implemented")
+        case _:
+            print("Game unknown, choosing TicTacToe as default")
+            game = TicTacToe()
 
-while(game.result(current_grid) is None):
-    if(game.current_player(current_grid) == user_player):
-        current_grid = game.prompt_user(current_grid)
-    else:
-        root_node = Node(current_grid, game)
-        current_grid = mcts(root_node, c).game_state
+    current_grid = game.initial_state()
 
+    user_player = 1 if round(random()) == 0 else -1
+
+    c = 0.5
     game.print_game(current_grid)
+
+    while(game.result(current_grid) is None):
+        if(game.current_player(current_grid) == user_player):
+            current_grid = game.prompt_user(current_grid)
+        else:
+            root_node = Node(current_grid, game)
+            current_grid = mcts(root_node, c).game_state
+
+        game.print_game(current_grid)
