@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from http.cookiejar import cut_port_re
-
 import numpy as np
 import math
 
@@ -58,12 +56,18 @@ class Node:
         if ended_state is None:
             for index, child in enumerate(self.children):
                 # Rollout the actual children
-                current_state = np.copy(child.game_state)
+                current_state = child.game_state.copy()
                 result = self.game.result(current_state)
 
                 while result is None:
                     new_states = self.game.next_states(current_state)
+
+                    if len(new_states) == 0:
+                        return
+
+                    print(new_states)
                     np.random.shuffle(new_states)
+                    print(new_states)
                     current_state = new_states[0]
                     result = self.game.result(current_state)
 

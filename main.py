@@ -8,6 +8,7 @@ from node import Node
 import numpy as np
 
 from game.tictactoe import TicTacToe
+from game.connectfour import ConnectFour
 
 def mcts(s0: Node, c: float):
     start_time = perf_counter()
@@ -34,7 +35,7 @@ if __name__ == '__main__':
         case "tictactoe" | "ttt":
             game = TicTacToe()
         case "puissance4" | "connect4" | "p4" | "c4":
-            raise Exception("Not implemented")
+            game = ConnectFour()
         case _:
             print("Game unknown, choosing TicTacToe as default")
             game = TicTacToe()
@@ -54,3 +55,5 @@ if __name__ == '__main__':
             current_grid = mcts(root_node, c).game_state
 
         game.print_game(current_grid)
+
+    print(game.result(current_grid))
