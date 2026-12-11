@@ -17,13 +17,12 @@ def cls():
     os.system('cls' if os.name=='nt' else 'clear')
 
 class ConnectFourState:
-    def __init__(self, last_played_location, grid, current_player = 1):
+    def __init__(self, last_played_location, grid):
         self.last_played_location = last_played_location
         self.grid =grid
-        self.current_player = current_player
 
     def copy(self):
-        return ConnectFourState(self.last_played_location, np.copy(self.grid), self.current_player)
+        return ConnectFourState(self.last_played_location, np.copy(self.grid))
 
 class ConnectFour(Game):
 
@@ -38,7 +37,7 @@ class ConnectFour(Game):
     def result(self, state: ConnectFourState):
 
         last_played = state.last_played_location
-        last_player = state.current_player * -1
+        last_player = self.current_player(state) * -1
 
         if last_played is None:
             return None
@@ -56,18 +55,21 @@ class ConnectFour(Game):
 
         for direction in directions:
             consecutive = 0
-            for i in range(-floor(number_of_checks/2), floor(number_of_checks/2)):
-                pos = (last_played[0] + direction[0] * i, last_played [1] * i)
+            for i in range(-floor(number_of_checks/2), floor(number_of_checks/2)+1):
+                pos = (last_played[0] + direction[0] * i, last_played[1] + direction[1]  * i)
 
-                if pos[0] < MIN_Y or pos[0] >= MAX_Y or pos[1] < MIN_X or pos[1] >= MAX_Y:
+                if pos[0] < MIN_Y or pos[0] >= MAX_Y or pos[1] < MIN_X or pos[1] >= MAX_X:
                     continue
 
                 if grid[pos[0], pos[1]]  == last_player:
                     consecutive+=1
-                elif consecutive==CONSECUTIVE_TO_WIN:
-                    return last_player
+
+                    if consecutive == CONSECUTIVE_TO_WIN:
+                        return last_player
                 else:
                     consecutive=0
+
+
 
         return None
 
@@ -112,8 +114,7 @@ class ConnectFour(Game):
         for y in range(MAX_Y -1, MIN_Y-1, -1):
 
             for x in range(MIN_X, MAX_X):
-                if x < MAX_X-1:
-                    print(f" {SYMBOLS[state.grid[y][x]]} ", end="|")
+                print(f" {SYMBOLS[state.grid[y][x]]} ", end="|")
             print()
 
             if y > 0:

@@ -65,9 +65,7 @@ class Node:
                     if len(new_states) == 0:
                         return
 
-                    print(new_states)
                     np.random.shuffle(new_states)
-                    print(new_states)
                     current_state = new_states[0]
                     result = self.game.result(current_state)
 
