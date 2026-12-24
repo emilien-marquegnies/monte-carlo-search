@@ -1,6 +1,6 @@
 from time import perf_counter
 
-from node import Node
+from mcts.node import Node
 
 
 def mcts(s0: Node, c: float, iteration_count=100):

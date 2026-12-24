@@ -21,8 +21,7 @@ def play_mcts_vs_mcts(iteration, seed):
 
     while current_state.result is None:
 
-        output = subprocess.run(["./solver/c4solver", "-a", "-b", "./solver/7x6.book"], capture_output=True,
-                                input=current_state_text + "\n", text=True)
+
         move_evaluations = np.fromstring(output.stdout, dtype=np.int_, sep=" ")[-7:]
         best_evaluation = np.max(move_evaluations)
 
