@@ -38,7 +38,7 @@ class Node:
         return max_children
 
     def expansion(self):
-        if self.game.result(self.game_state) is not None:
+        if self.game_state.result is not None:
             return
 
         new_states = self.game.next_states(self.game_state)
@@ -50,24 +50,24 @@ class Node:
 
     def rollout_children(self):
         total_wins = 0
-        ended_state = self.game.result(self.game_state)
+        ended_state = self.game_state.result
         current_node = self
 
         if ended_state is None:
             for index, child in enumerate(self.children):
                 # Rollout the actual children
                 current_state = child.game_state.copy()
-                result = self.game.result(current_state)
+                result = current_state.result
 
                 while result is None:
-                    new_states = self.game.next_states(current_state)
+                    new_state = self.game.random_next_state(current_state)
 
-                    if len(new_states) == 0:
+                    if new_state is None:
                         return
 
-                    np.random.shuffle(new_states)
-                    current_state = new_states[0]
-                    result = self.game.result(current_state)
+                    current_state = new_state
+
+                    result = current_state.result
 
                 # Store result
                 child.wins = result

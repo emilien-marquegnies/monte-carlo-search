@@ -1,7 +1,8 @@
 import os
+import random
+
 from math import floor
 from time import sleep
-
 import numpy as np
 from game.game import Game
 
@@ -17,17 +18,18 @@ def cls():
     os.system('cls' if os.name=='nt' else 'clear')
 
 class ConnectFourState:
-    def __init__(self, last_played_location, grid):
+    def __init__(self, last_played_location, grid, result=None):
         self.last_played_location = last_played_location
         self.grid =grid
+        self.result = result
 
     def copy(self):
-        return ConnectFourState(self.last_played_location, np.copy(self.grid))
+        return ConnectFourState(self.last_played_location, np.copy(self.grid), self.result)
 
 class ConnectFour(Game):
 
     def legal_moves(self, state : ConnectFourState):
-        if self.result(state) is not None:
+        if state.result is not None:
             return []
 
         column_sum = np.sum(np.abs(state.grid), axis=0)
@@ -53,6 +55,8 @@ class ConnectFour(Game):
 
         number_of_checks = CONSECUTIVE_TO_WIN *2 - 1
 
+
+
         for direction in directions:
             consecutive = 0
             for i in range(-floor(number_of_checks/2), floor(number_of_checks/2)+1):
@@ -70,8 +74,10 @@ class ConnectFour(Game):
                     consecutive=0
 
 
-
-        return None
+        if not np.any(grid[-1] == 0):
+            return 0
+        else:
+            return None
 
     def next_states(self, state : ConnectFourState):
         legal_moves = self.legal_moves(state)
@@ -84,8 +90,25 @@ class ConnectFour(Game):
             new_state = state.copy()
             new_state.grid[height][index] = self.current_player(state)
             new_state.last_played_location = (height, index)
+            new_state.result = self.result(new_state)
             possibilities.append(new_state)
         return possibilities
+
+    def random_next_state(self, state : ConnectFourState):
+        legal_moves = self.legal_moves(state)
+        if(np.shape(legal_moves)[0] == 0):
+            return None
+
+        legal_indexes = np.flatnonzero(legal_moves<6)
+
+        index = random.choice(legal_indexes)
+        height = legal_moves[index]
+
+        new_state = state.copy()
+        new_state.grid[height][index] = self.current_player(state)
+        new_state.last_played_location = (height, index)
+        new_state.result =  self.result(new_state)
+        return new_state
 
 
     def play(self, state : ConnectFourState, move):
@@ -101,10 +124,14 @@ class ConnectFour(Game):
         return new_state
 
     def current_player(self, state):
-        return 1 if np.sum(state.grid) == 0 else -1
+        last_loc = state.last_played_location
+        if last_loc is None:
+            return 1
 
+        return -1 * state.grid[last_loc[0]][last_loc[1]]
 
     def initial_state(self):
+
         return ConnectFourState(None, np.zeros((6,7), dtype=np.int_))
 
     def print_game(self, state):
